@@ -1,0 +1,35 @@
+1- Pacotes (Kubuntu + Ubuntu Server):
+dpkg --get-selections | grep -v deinstall | awk '{print $1}' > /tmp/pacotes.txt
+
+mkdir -p /srv/mirror/debs
+cd /srv/mirror/debs
+
+# Baixa os pacotes + todas as dependências recursivamente
+apt-cache depends --recurse --no-recommends --no-suggests --no-conflicts \
+  --no-breaks --no-replaces --no-enhances \
+  $(cat /tmp/pacotes.txt) \
+  | grep "^\w" | sort -u \
+  | xargs apt-get download 2>/dev/null
+
+cd /srv/mirror/debs
+dpkg-scanpackages . | gzip -9c > Packages.gz
+
+3- Container Local:
+services:
+  apt-mirror:
+    image: nginx:alpine
+    container_name: apt-mirror
+    volumes:
+      - /srv/mirror:/usr/share/nginx/html
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+4- Index
+cd /srv/mirror/debs
+dpkg-scanpackages . /dev/null | gzip -9c > Packages.gz
+```
+Nos clientes:
+```
+deb [trusted=yes] http://ip-do-servidor:8080/debs ./
+
