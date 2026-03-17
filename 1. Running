@@ -1,0 +1,3 @@
+echo "deb [trusted=yes] http://ip-servidor:8080/debs ./" \
+  >> /etc/apt/sources.list.d/local.list
+apt update
