@@ -1,0 +1,6 @@
+dpkg --get-selections | grep -v deinstall | awk '{print $1}' | \
+xargs apt-cache depends --recurse --no-recommends --no-suggests \
+  --no-conflicts --no-breaks --no-replaces --no-enhances | \
+grep "^\w" | sort -u | \
+xargs apt-cache show 2>/dev/null | grep "^Size:" | \
+awk '{sum += $2} END {printf "%.2f GB\n", sum/1024/1024/1024}'
